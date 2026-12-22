@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAS Pre 2026 – Roll Number Search (Unofficial)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f4;color:#1c2b27;font:17px/1.6 system-ui,"Noto Sans Devanagari",sans-serif}
+.note{background:#ffe9a8;color:#4a3500;padding:12px 16px;text-align:center;font-weight:600}
+main{max-width:560px;margin:0 auto;padding:40px 16px}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px}
+form{display:flex;gap:8px;margin:24px 0 8px;flex-wrap:wrap}
+label{width:100%;font-weight:600}
+input{flex:1 1 200px;min-width:0;font:inherit;font-size:20px;padding:10px 12px;border:1px solid #71827c;border-radius:6px;background:#fff;color:inherit}
+button{font:inherit;font-weight:600;padding:10px 24px;border:0;border-radius:6px;background:#14614c;color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+#out{margin-top:20px;padding:16px;border-radius:6px;background:#fff;border:1px solid #cbd5d1}
+#out:empty{display:none}
+#count{color:#50615b;font-size:15px;margin:0}
+</style>
+</head>
+<body>
+<div class="note">Unofficial page. RPSC se koi sambandh nahi. Result RPSC website par verify karein.</div>
+<main>
+<h1>RAS Pre 2026 – Roll Number Search</h1>
+<p>Yeh page sirf dekhta hai ki roll number is page ki CSV list mein hai ya nahi.</p>
+<form id="f">
+<label for="r">Roll Number</label>
+<input id="r" inputmode="numeric" autocomplete="off" maxlength="12" required>
+<button id="b" disabled>Search</button>
+</form>
+<p id="count">List load ho rahi hai…</p>
+<div id="out" role="status"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let rolls=new Set();
+fetch('result.csv',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{
+  // Only the first column is read, and only if it is a number.
+  rolls=new Set(t.split(/\r?\n/).map(l=>l.split(',')[0].replace(/["\s\uFEFF]/g,'')).filter(x=>/^\d+$/.test(x)));
+  $('count').textContent=rolls.size?'List mein kul roll numbers: '+rolls.size:'List abhi khali hai. result.csv mein roll numbers jodne ke baad search chalega.';
+  $('b').disabled=!rolls.size;
+}).catch(()=>{$('count').textContent='result.csv load nahi hui. Page ko GitHub Pages ya local server se kholein.'});
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('r').value.trim();
+  $('out').textContent=!/^\d+$/.test(v)?'Sirf ank (0-9) likhein.':
+    rolls.has(v)?'Roll number '+v+' is CSV list mein hai. Yeh official result nahi hai, RPSC ki PDF se milan karein.':
+    'Roll number '+v+' is CSV list mein nahi mila. RPSC ki PDF mein bhi dekh lein.';
+};
+</script>
+</body>
+</html>
